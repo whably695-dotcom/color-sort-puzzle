@@ -25,69 +25,34 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Prepare web assets in www
+      - name: Prepare web assets
         run: |
           mkdir -p www
-
-          if [ -f "package.json" ]; then
-            npm install --no-audit --no-fund
-            if grep -q '"build"' package.json; then
-              npm run build || true
-            fi
+          if [ -d "dist" ] && [ -f "dist/index.html" ]; then
+            cp -r dist/* www/
+          elif [ -d "build" ] && [ -f "build/index.html" ]; then
+            cp -r build/* www/
+          elif [ -f "index.html" ]; then
+            cp index.html www/index.html
           fi
-
-          for dir in dist build public client src web; do
-            if [ -f "$dir/index.html" ] && [ "$dir" != "www" ]; then
-              cp -r "$dir"/* www/ 2>/dev/null || true
-            fi
-          done
 
           if [ ! -f "www/index.html" ]; then
-            if [ -f "index.html" ]; then
-              cp index.html www/index.html
-            else
-              cat <<'EOF' > www/index.html
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Color Sort Puzzle</title>
-  <style>
-    body { margin: 0; font-family: sans-serif; background: #121212; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center; padding: 16px; }
-    button { padding: 12px 24px; font-size: 16px; border: 0; border-radius: 8px; background: #4caf50; color: #fff; cursor: pointer; margin-top: 12px; }
-  </style>
-</head>
-<body>
-  <h2>Color Sort Puzzle</h2>
-  <p id="status">Web bundle loaded successfully.</p>
-  <button onclick="document.getElementById('status').textContent='Game ready!'">Start Game</button>
-</body>
-</html>
-EOF
-            fi
+            echo "<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><title>Color Sort Puzzle</title></head><body style='background:#111;color:#fff;font-family:sans-serif;text-align:center;padding-top:40%'><h2>Color Sort Puzzle</h2><p>App loaded successfully.</p></body></html>" > www/index.html
           fi
-
           ls -la www
 
-      - name: Initialize or sync Capacitor Android
+      - name: Setup Capacitor and Android
         run: |
           if [ ! -f "package.json" ]; then
             npm init -y
           fi
-
-          if ! node -e "require('@capacitor/core')" 2>/dev/null; then
-            npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
-          fi
-
+          npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
           if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
             npx cap init "Color Sort Puzzle" "com.whably695.colorsortpuzzle" --web-dir=www
           fi
-
           if [ ! -d "android" ]; then
             npx cap add android
           fi
-
           npx cap copy android
           npx cap sync android
 
@@ -97,7 +62,7 @@ EOF
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: color-sort-puzzle-apk
