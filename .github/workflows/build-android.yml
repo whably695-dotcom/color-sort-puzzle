@@ -25,78 +25,27 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Prepare clean www assets
+      - name: Prepare web assets
         run: |
           rm -rf www
           mkdir -p www
-
-          if [ -d "dist" ] && [ -f "dist/index.html" ]; then
+          if [ -f "dist/index.html" ]; then
             cp -r dist/* www/
-          elif [ -d "build" ] && [ -f "build/index.html" ]; then
+          elif [ -f "build/index.html" ]; then
             cp -r build/* www/
           elif [ -f "index.html" ]; then
             cp index.html www/index.html
+          else
+            printf '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Color Sort Puzzle</title></head><body style="background:#141824;color:#fff;font-family:sans-serif;text-align:center;padding-top:35%%"><h1>Color Sort Puzzle</h1><p>Loaded successfully</p></body></html>' > www/index.html
           fi
 
-          if [ ! -f "www/index.html" ]; then
-            cat <<'EOF' > www/index.html
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Color Sort Puzzle</title>
-  <style>
-    body {
-      margin: 0;
-      background: #141824;
-      color: #ffffff;
-      font-family: sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      text-align: center;
-    }
-    button {
-      margin-top: 16px;
-      padding: 12px 24px;
-      font-size: 16px;
-      border: 0;
-      border-radius: 10px;
-      background: #22c55e;
-      color: #fff;
-    }
-  </style>
-</head>
-<body>
-  <h1>Color Sort Puzzle</h1>
-  <p id="msg">Loaded successfully!</p>
-  <button onclick="document.getElementById('msg').textContent='Ready to play!'">Start</button>
-</body>
-</html>
-EOF
-          fi
-
-      - name: Rebuild Android project cleanly
+      - name: Setup Capacitor Android
         run: |
           if [ ! -f "package.json" ]; then
             npm init -y
           fi
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-
-          cat <<'EOF' > capacitor.config.json
-{
-  "appId": "com.whably695.colorsortpuzzle",
-  "appName": "Color Sort Puzzle",
-  "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  }
-}
-EOF
-
+          printf '{"appId":"com.whably695.colorsortpuzzle","appName":"Color Sort Puzzle","webDir":"www","server":{"androidScheme":"https"}}' > capacitor.config.json
           rm -rf android
           npx cap add android
           npx cap copy android
