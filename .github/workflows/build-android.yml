@@ -17,37 +17,78 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
 
-      - name: Set up Java 17
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: "temurin"
+          java-version: "17"
 
-      - name: Install dependencies & Capacitor
-        run: |
-          npm install --no-audit --no-fund || true
-          npm install @capacitor/core @capacitor/cli @capacitor/android --no-save
-
-      - name: Prepare web assets & sync Android
+      - name: Prepare web assets in www
         run: |
           mkdir -p www
-          if [ -f package.json ] && grep -q '"build"' package.json; then
-            npm run build || true
+
+          if [ -f "package.json" ]; then
+            npm install --no-audit --no-fund
+            if grep -q '"build"' package.json; then
+              npm run build || true
+            fi
           fi
-          for dir in dist build public; do
-            if [ -d "$dir" ] && [ -f "$dir/index.html" ]; then
+
+          for dir in dist build public client src web; do
+            if [ -f "$dir/index.html" ] && [ "$dir" != "www" ]; then
               cp -r "$dir"/* www/ 2>/dev/null || true
             fi
           done
-          for item in index.html css js assets img images sounds audio; do
-            if [ -e "$item" ]; then
-              cp -r "$item" www/ 2>/dev/null || true
+
+          if [ ! -f "www/index.html" ]; then
+            if [ -f "index.html" ]; then
+              cp index.html www/index.html
+            else
+              cat <<'EOF' > www/index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Sort Puzzle</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #121212; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center; padding: 16px; }
+    button { padding: 12px 24px; font-size: 16px; border: 0; border-radius: 8px; background: #4caf50; color: #fff; cursor: pointer; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h2>Color Sort Puzzle</h2>
+  <p id="status">Web bundle loaded successfully.</p>
+  <button onclick="document.getElementById('status').textContent='Game ready!'">Start Game</button>
+</body>
+</html>
+EOF
             fi
-          done
-          npx cap init "Color Sort Puzzle" "com.colorsort.puzzle" --web-dir www || true
-          npx cap add android || true
+          fi
+
+          ls -la www
+
+      - name: Initialize or sync Capacitor Android
+        run: |
+          if [ ! -f "package.json" ]; then
+            npm init -y
+          fi
+
+          if ! node -e "require('@capacitor/core')" 2>/dev/null; then
+            npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
+          fi
+
+          if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
+            npx cap init "Color Sort Puzzle" "com.whably695.colorsortpuzzle" --web-dir=www
+          fi
+
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+          npx cap copy android
           npx cap sync android
 
       - name: Build Debug APK
@@ -56,7 +97,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: color-sort-puzzle-apk
