@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Color Sort Puzzle</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #111622;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .info { color: #94a3b8; font-size: 14px; margin-bottom: 18px; }
+    .board {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      max-width: 380px;
+      margin-bottom: 20px;
+    }
+    .tube {
+      width: 54px;
+      height: 164px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top: none;
+      border-radius: 0 0 18px 18px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 5px;
+      background: rgba(255,255,255,0.04);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .tube.selected {
+      transform: translateY(-10px);
+      border-color: #facc15;
+    }
+    .layer {
+      width: 100%;
+      height: 32px;
+      border-radius: 8px;
+    }
+    .c0 { background: #ef4444; }
+    .c1 { background: #3b82f6; }
+    .c2 { background: #22c55e; }
+    .c3 { background: #f59e0b; }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .win { margin-top: 12px; color: #4ade80; font-weight: 700; min-height: 2
+          
