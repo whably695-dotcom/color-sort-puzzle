@@ -55,6 +55,20 @@ jobs:
           npx cap copy android
           npx cap sync android
 
+      - name: Configure AdMob Manifest ID
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ] && ! grep -q "com.google.android.gms.ads.APPLICATION_ID" "$MANIFEST"; then
+            python3 - <<'EOF'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          content = p.read_text(encoding="utf-8")
+          meta = '        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>'
+          content = content.replace("    </application>", meta, 1)
+          p.write_text(content, encoding="utf-8")
+          EOF
+          fi
+
       - name: Build Debug APK
         run: |
           cd android
