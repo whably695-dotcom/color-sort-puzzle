@@ -1,160 +1,651 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <title>Color Sort Puzzle</title>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --gold: #f59e0b;
+      --gold-dark: #b45309;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
-      background: #111622;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 16px;
+      justify-content: space-between;
+      padding: 14px 12px 20px;
+      overflow-x: hidden;
     }
-    h1 { margin: 0 0 6px; font-size: 24px; }
-    .info { color: #94a3b8; font-size: 14px; margin-bottom: 18px; }
+
+    .top-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 14px;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .coins-badge {
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .header-info {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.3px;
+    }
+
+    .sub-info {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .board-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 4px;
+    }
+
     .board {
+      width: 100%;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 14px;
-      max-width: 380px;
-      margin-bottom: 20px;
+      align-items: flex-end;
+      gap: 16px 14px;
     }
+
     .tube {
       width: 54px;
-      height: 164px;
-      border: 2px solid rgba(255,255,255,0.35);
+      height: 176px;
+      border: 2.5px solid rgba(248, 250, 252, 0.35);
       border-top: none;
-      border-radius: 0 0 18px 18px;
-      padding: 6px;
+      border-radius: 0 0 24px 24px;
+      background: rgba(15, 23, 42, 0.55);
       display: flex;
       flex-direction: column-reverse;
-      gap: 5px;
-      background: rgba(255,255,255,0.04);
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 6px 5px 8px;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      position: relative;
     }
+
+    .tube::before {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: -4px;
+      right: -4px;
+      height: 6px;
+      border-radius: 6px;
+      background: rgba(248, 250, 252, 0.45);
+    }
+
     .tube.selected {
-      transform: translateY(-10px);
-      border-color: #facc15;
+      transform: translateY(-14px);
+      border-color: var(--gold);
+      box-shadow: 0 10px 22px rgba(245, 158, 11, 0.25);
     }
+
     .layer {
       width: 100%;
-      height: 32px;
-      border-radius: 8px;
+      height: 34px;
+      border-radius: 9px;
+      box-shadow: inset 0 -3px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
     }
-    .c0 { background: #ef4444; }
-    .c1 { background: #3b82f6; }
-    .c2 { background: #22c55e; }
-    .c3 { background: #f59e0b; }
-    button {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 20px;
-      font-size: 15px;
+
+    .controls {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    button.ctrl-btn {
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    button.ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    button.ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.ctrl-btn .cost {
+      font-size: 11px;
+      color: #fde68a;
       font-weight: 600;
     }
-    .win { margin-top: 12px; color: #4ade80; font-weight: 700; min-height: 22px; }
+
+    .status-msg {
+      min-height: 22px;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #93c5fd;
+      text-align: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: var(--success);
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <h1>Color Sort Puzzle</h1>
-  <div class="info">Tap a tube, then tap another tube to pour</div>
-  <div class="board" id="board"></div>
-  <button onclick="resetGame()">Restart</button>
-  <div class="win" id="winMsg"></div>
+  <div class="top-bar">
+    <div class="badge">المرحلة: <span id="levelNum">1</span></div>
+    <div class="badge coins-badge">🪙 <span id="coinsNum">50</span></div>
+    <button class="badge" id="freeCoinAdBtn" style="background:#1d4ed8;color:#fff;cursor:pointer;">+🪙 إعلان</button>
+  </div>
+
+  <div class="header-info">
+    <h1>Color Sort Puzzle</h1>
+    <div class="sub-info">اختر أنبوباً ثم انقر على أنبوب آخر لسكب اللون المطابق</div>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div style="width:100%;max-width:440px;">
+    <div class="controls">
+      <button class="ctrl-btn" id="undoBtn" onclick="undoMove()">
+        <span>↩️ تراجع</span>
+        <span class="cost">10 🪙</span>
+      </button>
+      <button class="ctrl-btn" id="addTubeBtn" onclick="buyExtraTube()">
+        <span>🧪 أنبوب +1</span>
+        <span class="cost">30 🪙</span>
+      </button>
+      <button class="ctrl-btn" id="restartBtn" onclick="restartLevel()">
+        <span>🔄 إعادة</span>
+        <span class="cost">مجاني</span>
+      </button>
+    </div>
+    <div class="status-msg" id="statusMsg"></div>
+  </div>
+
+  <div class="modal-backdrop" id="winModal">
+    <div class="modal">
+      <h2>أحسنت! اكتملت المرحلة</h2>
+      <p id="winDetails">ربحت +20 ليرة</p>
+      <div class="modal-actions">
+        <button class="btn-gold" id="doubleRewardBtn" onclick="claimDoubleReward()">🎬 مضاعفة المكافأة (إعلان)</button>
+        <button class="btn-primary" onclick="nextLevel()">المرحلة التالية</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const CAP = 4;
-    const initialTubes = [
-      [0, 1, 2, 3],
-      [1, 3, 0, 2],
-      [2, 0, 3, 1],
-      [3, 2, 1, 0],
-      [],
-      []
+    const CAPACITY = 4;
+    const COLORS = [
+      "#ef4444", // أحمر
+      "#3b82f6", // أزرق
+      "#22c55e", // أخضر
+      "#f59e0b", // برتقالي
+      "#a855f7", // بنفسجي
+      "#06b6d4", // سماوي
+      "#ec4899", // وردي
+      "#84cc16"  // ليموني
     ];
-    let tubes = [];
-    let selected = null;
 
-    function resetGame() {
-      tubes = initialTubes.map(t => [...t]);
-      selected = null;
-      document.getElementById('winMsg').textContent = '';
+    const STORAGE_KEY = "color_sort_puzzle_save_v1";
+
+    let state = {
+      level: 1,
+      coins: 50,
+      tubes: [],
+      initialTubes: [],
+      selected: null,
+      history: [],
+      levelReward: 20,
+      doubledThisLevel: false,
+      completedLevelsSinceAd: 0
+    };
+
+    let admobPlugin = null;
+
+    function saveGame() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          level: state.level,
+          coins: state.coins,
+          completedLevelsSinceAd: state.completedLevelsSinceAd
+        }));
+      } catch (e) {}
+    }
+
+    function loadSavedProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.level === "number" && parsed.level >= 1) state.level = parsed.level;
+          if (typeof parsed.coins === "number" && parsed.coins >= 0) state.coins = parsed.coins;
+          if (typeof parsed.completedLevelsSinceAd === "number") state.completedLevelsSinceAd = parsed.completedLevelsSinceAd;
+        }
+      } catch (e) {}
+    }
+
+    function generateLevel(levelNum) {
+      const colorCount = Math.min(3 + Math.floor((levelNum - 1) / 2), COLORS.length);
+      const emptyCount = levelNum >= 4 ? 2 : 2;
+      const pool = [];
+      for (let i = 0; i < colorCount; i++) {
+        for (let c = 0; c < CAPACITY; c++) {
+          pool.push(COLORS[i]);
+        }
+      }
+
+      // خلط عشوائي وتجنب أن تبدأ الأنابيب مرتبة بالكامل
+      for (let attempt = 0; attempt < 15; attempt++) {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        const tubes = [];
+        for (let t = 0; t < colorCount; t++) {
+          tubes.push(pool.slice(t * CAPACITY, (t + 1) * CAPACITY));
+        }
+        for (let e = 0; e < emptyCount; e++) {
+          tubes.push([]);
+        }
+        if (!isSolved(tubes)) return tubes;
+      }
+
+      const fallback = [];
+      for (let t = 0; t < colorCount; t++) {
+        fallback.push([COLORS[t], COLORS[(t + 1) % colorCount], COLORS[t], COLORS[(t + 1) % colorCount]]);
+      }
+      for (let e = 0; e < emptyCount; e++) fallback.push([]);
+      return fallback;
+    }
+
+    function cloneTubes(tubes) {
+      return tubes.map(t => [...t]);
+    }
+
+    function startLevel(levelNum) {
+      state.level = levelNum;
+      state.selected = null;
+      state.history = [];
+      state.doubledThisLevel = false;
+      state.levelReward = 15 + levelNum * 5;
+      const generated = generateLevel(levelNum);
+      state.tubes = cloneTubes(generated);
+      state.initialTubes = cloneTubes(generated);
+      document.getElementById("winModal").classList.remove("show");
+      setStatus("");
+      saveGame();
       render();
     }
 
-    function canPour(fromIdx, toIdx) {
-      if (fromIdx === toIdx) return false;
-      const src = tubes[fromIdx];
-      const dst = tubes[toIdx];
-      if (!src.length || dst.length >= CAP) return false;
-      const color = src[src.length - 1];
-      if (!dst.length) return true;
-      return dst[dst.length - 1] === color;
+    function restartLevel() {
+      state.selected = null;
+      state.history = [];
+      state.tubes = cloneTubes(state.initialTubes);
+      setStatus("تمت إعادة المرحلة");
+      render();
+    }
+
+    function canPour(fromTube, toTube) {
+      if (fromTube.length === 0) return false;
+      if (toTube.length >= CAPACITY) return false;
+      if (toTube.length === 0) return true;
+      const movingColor = fromTube[fromTube.length - 1];
+      const targetTopColor = toTube[toTube.length - 1];
+      return movingColor === targetTopColor;
     }
 
     function pour(fromIdx, toIdx) {
-      const src = tubes[fromIdx];
-      const dst = tubes[toIdx];
-      const color = src[src.length - 1];
-      while (src.length && dst.length < CAP && src[src.length - 1] === color) {
-        dst.push(src.pop());
+      if (fromIdx === toIdx) {
+        state.selected = null;
+        render();
+        return;
+      }
+      const fromTube = state.tubes[fromIdx];
+      const toTube = state.tubes[toIdx];
+      if (!canPour(fromTube, toTube)) {
+        state.selected = null;
+        setStatus("لا يمكن السكب هنا");
+        render();
+        return;
+      }
+
+      state.history.push(cloneTubes(state.tubes));
+
+      const movingColor = fromTube[fromTube.length - 1];
+      while (
+        fromTube.length > 0 &&
+        fromTube[fromTube.length - 1] === movingColor &&
+        toTube.length < CAPACITY
+      ) {
+        toTube.push(fromTube.pop());
+      }
+
+      state.selected = null;
+      setStatus("");
+      render();
+
+      if (isSolved(state.tubes)) {
+        onLevelCompleted();
       }
     }
 
-    function checkWin() {
-      const won = tubes.every(t => t.length === 0 || (t.length === CAP && t.every(c => c === t[0])));
-      if (won) {
-        document.getElementById('winMsg').textContent = 'Level Completed!';
-      }
-    }
-
-    function onTubeClick(idx) {
-      if (selected === null) {
-        if (tubes[idx].length) {
-          selected = idx;
-          render();
-        }
-      } else {
-        if (canPour(selected, idx)) {
-          pour(selected, idx);
-          selected = null;
-          render();
-          checkWin();
-        } else {
-          selected = (selected === idx) ? null : (tubes[idx].length ? idx : null);
-          render();
-        }
-      }
-    }
-
-    function render() {
-      const board = document.getElementById('board');
-      board.innerHTML = '';
-      tubes.forEach((tube, idx) => {
-        const el = document.createElement('div');
-        el.className = 'tube' + (selected === idx ? ' selected' : '');
-        el.onclick = () => onTubeClick(idx);
-        tube.forEach(c => {
-          const layer = document.createElement('div');
-          layer.className = 'layer c' + c;
-          el.appendChild(layer);
-        });
-        board.appendChild(el);
+    function isSolved(tubes) {
+      return tubes.every(tube => {
+        if (tube.length === 0) return true;
+        if (tube.length !== CAPACITY) return false;
+        const first = tube[0];
+        return tube.every(c => c === first);
       });
     }
 
-    resetGame();
+    function onLevelCompleted() {
+      state.coins += state.levelReward;
+      state.completedLevelsSinceAd += 1;
+      saveGame();
+      updateTopBar();
+      document.getElementById("winDetails").textContent =
+        `ربحت +${state.levelReward} ليرة — رصيدك الآن: ${state.coins} ليرة`;
+      const doubleBtn = document.getElementById("doubleRewardBtn");
+      doubleBtn.disabled = false;
+      doubleBtn.textContent = "🎬 مضاعفة المكافأة (إعلان)";
+      document.getElementById("winModal").classList.add("show");
+    }
+
+    async function claimDoubleReward() {
+      if (state.doubledThisLevel) return;
+      const watched = await showRewardedAd();
+      if (watched) {
+        state.doubledThisLevel = true;
+        state.coins += state.levelReward;
+        saveGame();
+        updateTopBar();
+        const doubleBtn = document.getElementById("doubleRewardBtn");
+        doubleBtn.disabled = true;
+        doubleBtn.textContent = "✅ تمت مضاعفة المكافأة";
+        document.getElementById("winDetails").textContent =
+          `تمت مضاعفة المكافأة (+${state.levelReward * 2} ليرة إجمالي) — رصيدك: ${state.coins} ليرة`;
+      }
+    }
+
+    async function nextLevel() {
+      document.getElementById("winModal").classList.remove("show");
+      if (state.completedLevelsSinceAd >= 2) {
+        state.completedLevelsSinceAd = 0;
+        saveGame();
+        await showInterstitialAd();
+      }
+      startLevel(state.level + 1);
+    }
+
+    function undoMove() {
+      if (state.history.length === 0) return;
+      const cost = 10;
+      if (state.coins < cost) {
+        setStatus("ليراتك غير كافية للتراجع (تحتاج 10 ليرات)");
+        return;
+      }
+      state.coins -= cost;
+      state.tubes = state.history.pop();
+      state.selected = null;
+      saveGame();
+      setStatus("تم التراجع عن آخر حركة (-10 ليرات)");
+      render();
+    }
+
+    function buyExtraTube() {
+      const cost = 30;
+      if (state.coins < cost) {
+        setStatus("ليراتك غير كافية لإضافة أنبوب (تحتاج 30 ليرة)");
+        return;
+      }
+      state.coins -= cost;
+      state.tubes.push([]);
+      state.selected = null;
+      saveGame();
+      setStatus("تمت إضافة أنبوب جديد (-30 ليرة)");
+      render();
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusMsg").textContent = msg;
+    }
+
+    function updateTopBar() {
+      document.getElementById("levelNum").textContent = state.level;
+      document.getElementById("coinsNum").textContent = state.coins;
+      document.getElementById("undoBtn").disabled = state.history.length === 0;
+    }
+
+    function render() {
+      updateTopBar();
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+
+      state.tubes.forEach((tube, idx) => {
+        const tubeEl = document.createElement("div");
+        tubeEl.className = "tube" + (state.selected === idx ? " selected" : "");
+        tubeEl.onclick = () => {
+          if (state.selected === null) {
+            if (tube.length > 0) {
+              state.selected = idx;
+              render();
+            }
+          } else {
+            pour(state.selected, idx);
+          }
+        };
+
+        tube.forEach(color => {
+          const layerEl = document.createElement("div");
+          layerEl.className = "layer";
+          layerEl.style.backgroundColor = color;
+          tubeEl.appendChild(layerEl);
+        });
+
+        board.appendChild(tubeEl);
+      });
+    }
+
+    // تكامل AdMob عبر Capacitor (مع بديل تجريبي في المتصفح)
+    async function initAdMob() {
+      try {
+        const cap = window.Capacitor;
+        if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+          const plugin = cap.Plugins && cap.Plugins.AdMob;
+          if (plugin) {
+            admobPlugin = plugin;
+            await admobPlugin.initialize({
+              initializeForTesting: true
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function showRewardedAd() {
+      if (admobPlugin) {
+        try {
+          await admobPlugin.prepareRewardVideoAd({
+            adId: "ca-app-pub-3940256099942544/5224354917",
+            isTesting: true
+          });
+          await admobPlugin.showRewardVideoAd();
+          return true;
+        } catch (e) {
+          setStatus("تعذر عرض الإعلان حالياً، حاول مجدداً");
+          return false;
+        }
+      }
+      // وضع اختبار سريع خارج التطبيق الأصلي
+      state.coins += 15;
+      saveGame();
+      updateTopBar();
+      setStatus("تمت إضافة +15 ليرة (وضع الاختبار)");
+      return true;
+    }
+
+    async function showInterstitialAd() {
+      if (admobPlugin) {
+        try {
+          await admobPlugin.prepareInterstitial({
+            adId: "ca-app-pub-3940256099942544/1033173712",
+            isTesting: true
+          });
+          await admobPlugin.showInterstitial();
+        } catch (e) {}
+      }
+    }
+
+    document.getElementById("freeCoinAdBtn").onclick = async () => {
+      const ok = await showRewardedAd();
+      if (ok && admobPlugin) {
+        state.coins += 15;
+        saveGame();
+        updateTopBar();
+        setStatus("ربحت +15 ليرة من الإعلان!");
+      }
+    };
+
+    loadSavedProgress();
+    startLevel(state.level);
+    initAdMob();
   </script>
 </body>
 </html>
