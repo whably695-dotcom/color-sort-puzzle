@@ -20,6 +20,7 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
+          cache: "gradle"
 
       - name: Prepare web assets
         run: |
@@ -59,7 +60,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --refresh-dependencies=false
 
       - uses: actions/upload-artifact@v4
         with:
