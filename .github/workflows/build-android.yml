@@ -1,4 +1,4 @@
-APK
+name: Build Android APK
 
 on:
   push:
@@ -52,7 +52,7 @@ jobs:
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if [ -f "$MANIFEST" ] && ! grep -q "com.google.android.gms.ads.APPLICATION_ID" "$MANIFEST"; then
-            python3 -c 'from pathlib import Path; p=Path("android/app/src/main/AndroidManifest.xml"); s=p.read_text(encoding="utf-8"); p.write_text(s.replace("</application>", "    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"ca-app-pub-3940256099942544~3347511713\"/>\n</application>", 1), encoding="utf-8")'
+            sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n</application>|' "$MANIFEST"
           fi
 
       - name: Build Debug APK
@@ -64,4 +64,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: color-sort-puzzle-apk
-          path: android/app/build/outputs/apk/debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
