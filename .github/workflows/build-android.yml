@@ -1,82 +1,773 @@
-name: Build Android APK
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Color Sort Puzzle</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --gold: #f59e0b;
+      --gold-dark: #b45309;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --tube-w: 54px;
+      --tube-h: 196px;
+      --slot-h: 40px;
+    }
 
-on:
-  push:
-    branches: [ "main" ]
-  workflow_dispatch:
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 12px 20px;
+      overflow-x: hidden;
+    }
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    .top-bar {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+    .pill {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: "temurin"
-          java-version: "17"
+    .coins-pill {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
 
-      - name: Prepare web assets
-        run: |
-          if [ -f "www/index.html" ]; then
-            cp www/index.html /tmp/game_index.html
-          fi
-          rm -rf www
-          mkdir -p www
-          if [ -f "/tmp/game_index.html" ]; then
-            cp /tmp/game_index.html www/index.html
-          elif [ -f "dist/index.html" ]; then
-            cp -r dist/* www/
-          elif [ -f "build/index.html" ]; then
-            cp -r build/* www/
-          elif [ -f "index.html" ]; then
-            cp index.html www/index.html
-          else
-            printf '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Color Sort Puzzle</title></head><body><h1>Color Sort Puzzle</h1></body></html>' > www/index.html
-          fi
+    .ad-coin-btn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
 
-      - name: Setup Capacitor Android
-        run: |
-          if [ ! -f "package.json" ]; then
-            npm init -y
-          fi
-          npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
-          printf '{"appId":"com.whably695.colorsort","appName":"Color Sort Puzzle","webDir":"www"}' > capacitor.config.json
-          rm -rf android
-          npx cap add android
-          npx cap copy android
-          npx cap sync android
+    .ad-coin-btn:active {
+      transform: scale(0.96);
+    }
 
-      - name: Configure AdMob Manifest ID
-        run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if [ -f "$MANIFEST" ] && ! grep -q "com.google.android.gms.ads.APPLICATION_ID" "$MANIFEST"; then
-            python3 - <<'EOF'
-          from pathlib import Path
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          content = p.read_text(encoding="utf-8")
-          meta = '        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>'
-          content = content.replace("    </application>", meta, 1)
-          p.write_text(content, encoding="utf-8")
-          EOF
-          fi
+    .icon-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
-      - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+    .header {
+      text-align: center;
+      margin-top: 6px;
+    }
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: color-sort-puzzle-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+    .header h1 {
+      margin: 4px 0 2px;
+      font-size: 24px;
+      letter-spacing: 0.3px;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .board {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 18px 14px;
+      margin: 14px auto;
+      padding: 12px 6px;
+    }
+
+    .tube {
+      width: var(--tube-w);
+      height: var(--tube-h);
+      border: 2.5px solid rgba(148, 163, 184, 0.55);
+      border-top: none;
+      border-radius: 0 0 26px 26px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.25) 0%, rgba(15, 23, 42, 0.75) 100%);
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 6px 5px 8px;
+      gap: 5px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .tube.selected {
+      transform: translateY(-14px);
+      border-color: #60a5fa;
+      box-shadow: 0 10px 24px rgba(59, 130, 246, 0.35);
+    }
+
+    .tube.completed {
+      border-color: rgba(34, 197, 94, 0.75);
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.2);
+    }
+
+    .block {
+      width: 100%;
+      height: var(--slot-h);
+      border-radius: 10px;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 460px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .ctrl-sub {
+      font-size: 11px;
+      color: #fde68a;
+      font-weight: 600;
+    }
+
+    .status-msg {
+      min-height: 22px;
+      font-size: 13px;
+      color: #fbbf24;
+      text-align: center;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      color: #4ade80;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="pill" id="levelBadge">المرحلة 1</div>
+    <div class="pill coins-pill">🪙 <span id="coinsCount">0</span></div>
+    <button class="ad-coin-btn" id="watchAdCoinsBtn" type="button">🎬 +50 ليرة</button>
+    <button class="icon-btn" id="soundBtn" type="button" aria-label="الصوت">🔊</button>
+  </div>
+
+  <div class="header">
+    <h1>Color Sort Puzzle</h1>
+    <p>اختر أنبوباً ثم اختر أنبوباً آخر لسكب اللون المتشابه</p>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="undoBtn" type="button">
+      <span>↩️ تراجع</span>
+      <span class="ctrl-sub" id="undoHint">مجاني</span>
+    </button>
+    <button class="ctrl-btn" id="addTubeBtn" type="button">
+      <span>🧪 أنبوب إضافي</span>
+      <span class="ctrl-sub">100 🪙 أو إعلان</span>
+    </button>
+    <button class="ctrl-btn" id="restartBtn" type="button">
+      <span>🔄 إعادة</span>
+      <span class="ctrl-sub">المرحلة</span>
+    </button>
+  </div>
+
+  <div class="status-msg" id="statusMsg"></div>
+
+  <div class="modal-backdrop" id="winModal">
+    <div class="modal">
+      <h2>🎉 أحسنت! اكتملت المرحلة</h2>
+      <p id="winDetails">ربحت +50 ليرة</p>
+      <div class="modal-actions">
+        <button class="btn-gold" id="doubleRewardBtn" type="button">🎬 مضاعفة الليرات (2x) بإعلان</button>
+        <button class="btn-primary" id="nextLevelBtn" type="button">المرحلة التالية ⬅️</button>
+        <button class="btn-secondary" id="replayLevelBtn" type="button">إعادة هذه المرحلة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CAPACITY = 4;
+    const PALETTE = [
+      '#ef4444', // أحمر
+      '#3b82f6', // أزرق
+      '#22c55e', // أخضر
+      '#f59e0b', // برتقالي
+      '#a855f7', // بنفسجي
+      '#06b6d4', // سماوي
+      '#ec4899', // وردي
+      '#eab308', // أصفر
+      '#14b8a6', // تركوازي
+      '#f97316'  // برتقالي داكن
+    ];
+
+    // معرّفات إعلانات تجريبية من Google (تُستبدل بمعرّفاتك الحقيقية في الإنتاج)
+    const REWARDED_AD_ID = 'ca-app-pub-3940256099942544/5224354917';
+    const INTERSTITIAL_AD_ID = 'ca-app-pub-3940256099942544/1033173712';
+
+    const STORAGE_KEYS = {
+      level: 'csp_level_v1',
+      coins: 'csp_coins_v1',
+      sound: 'csp_sound_v1'
+    };
+
+    let state = {
+      level: Number(localStorage.getItem(STORAGE_KEYS.level)) || 1,
+      coins: Number(localStorage.getItem(STORAGE_KEYS.coins)) ?? 100,
+      soundOn: localStorage.getItem(STORAGE_KEYS.sound) !== 'false',
+      tubes: [],
+      initialTubes: [],
+      selectedTube: null,
+      history: [],
+      freeUndosLeft: 3,
+      extraTubeUsed: false,
+      stageReward: 50,
+      doubledThisStage: false,
+      levelCompleted: false
+    };
+
+    const boardEl = document.getElementById('board');
+    const levelBadgeEl = document.getElementById('levelBadge');
+    const coinsCountEl = document.getElementById('coinsCount');
+    const statusMsgEl = document.getElementById('statusMsg');
+    const undoBtn = document.getElementById('undoBtn');
+    const undoHintEl = document.getElementById('undoHint');
+    const addTubeBtn = document.getElementById('addTubeBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const watchAdCoinsBtn = document.getElementById('watchAdCoinsBtn');
+    const winModal = document.getElementById('winModal');
+    const winDetailsEl = document.getElementById('winDetails');
+    const doubleRewardBtn = document.getElementById('doubleRewardBtn');
+    const nextLevelBtn = document.getElementById('nextLevelBtn');
+    const replayLevelBtn = document.getElementById('replayLevelBtn');
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEYS.level, String(state.level));
+      localStorage.setItem(STORAGE_KEYS.coins, String(state.coins));
+      localStorage.setItem(STORAGE_KEYS.sound, String(state.soundOn));
+    }
+
+    function addCoins(amount) {
+      state.coins = Math.max(0, state.coins + amount);
+      saveProgress();
+      updateTopBar();
+    }
+
+    function setStatus(msg) {
+      statusMsgEl.textContent = msg || '';
+    }
+
+    function playTone(freq, duration = 0.09, type = 'sine') {
+      if (!state.soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function getAdMobPlugin() {
+      return window.Capacitor &&
+        window.Capacitor.Plugins &&
+        window.Capacitor.Plugins.AdMob
+        ? window.Capacitor.Plugins.AdMob
+        : null;
+    }
+
+    async function initAdMob() {
+      const admob = getAdMobPlugin();
+      if (!admob) return;
+      try {
+        await admob.initialize({ initializeForTesting: true });
+      } catch (_) {}
+    }
+
+    async function showRewardedAd(rewardLabel = '+50 ليرة') {
+      const admob = getAdMobPlugin();
+      if (admob) {
+        try {
+          await admob.prepareRewardVideoAd({
+            adId: REWARDED_AD_ID,
+            isTesting: true
+          });
+          const reward = await admob.showRewardVideoAd();
+          return Boolean(reward);
+        } catch (_) {
+          setStatus('تعذر تحميل الإعلان الآن، حاول مرة أخرى.');
+          return false;
+        }
+      }
+
+      // محاكاة مشاهدة الإعلان عند الاختبار في المتصفح
+      const ok = confirm(`إعلان مكافأة تجريبي: شاهد الإعلان للحصول على (${rewardLabel})؟`);
+      return ok;
+    }
+
+    async function maybeShowInterstitial() {
+      if (state.level % 4 !== 0) return;
+      const admob = getAdMobPlugin();
+      if (!admob) return;
+      try {
+        await admob.prepareInterstitial({
+          adId: INTERSTITIAL_AD_ID,
+          isTesting: true
+        });
+        await admob.showInterstitial();
+      } catch (_) {}
+    }
+
+    function generateLevel(levelNum) {
+      const colorCount = Math.min(PALETTE.length, 4 + Math.floor((levelNum - 1) / 2));
+      const emptyTubesCount = levelNum >= 6 ? 2 : 2;
+      const chosenColors = PALETTE.slice(0, colorCount);
+
+      const pool = [];
+      chosenColors.forEach((color) => {
+        for (let i = 0; i < CAPACITY; i++) {
+          pool.push(color);
+        }
+      });
+
+      // خلط متوازن مع تفادي تجميع الألوان المتشابهة بالكامل
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const tubes = [];
+      for (let c = 0; c < colorCount; c++) {
+        tubes.push(pool.slice(c * CAPACITY, (c + 1) * CAPACITY));
+      }
+      for (let e = 0; e < emptyTubesCount; e++) {
+        tubes.push([]);
+      }
+      return tubes;
+    }
+
+    function cloneTubes(tubes) {
+      return tubes.map((t) => [...t]);
+    }
+
+    function isTubeSolved(tube) {
+      if (tube.length === 0) return true;
+      if (tube.length !== CAPACITY) return false;
+      const first = tube[0];
+      return tube.every((color) => color === first);
+    }
+
+    function checkLevelCompleted() {
+      return state.tubes.every((tube) => isTubeSolved(tube));
+    }
+
+    function hasAnyValidMove() {
+      for (let i = 0; i < state.tubes.length; i++) {
+        const from = state.tubes[i];
+        if (from.length === 0 || isTubeSolved(from)) continue;
+        const topColor = from[from.length - 1];
+        for (let j = 0; j < state.tubes.length; j++) {
+          if (i === j) continue;
+          const to = state.tubes[j];
+          if (to.length >= CAPACITY) continue;
+          if (to.length === 0) {
+            // تجنب اعتباره حركة مفيدة إذا كان الأنبوب المصدر يحتوي على لون واحد فقط
+            const allSame = from.every((c) => c === topColor);
+            if (!allSame) return true;
+          } else if (to[to.length - 1] === topColor) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function pourColor(fromIdx, toIdx) {
+      if (fromIdx === toIdx || state.levelCompleted) return false;
+      const from = state.tubes[fromIdx];
+      const to = state.tubes[toIdx];
+      if (!from || !to || from.length === 0 || to.length >= CAPACITY) return false;
+
+      const movingColor = from[from.length - 1];
+      if (to.length > 0 && to[to.length - 1] !== movingColor) return false;
+
+      // حساب عدد الطبقات المتشابهة المتصلة من الأعلى
+      let countToMove = 0;
+      for (let i = from.length - 1; i >= 0; i--) {
+        if (from[i] === movingColor) countToMove++;
+        else break;
+      }
+
+      const availableSpace = CAPACITY - to.length;
+      const actualMove = Math.min(countToMove, availableSpace);
+      if (actualMove <= 0) return false;
+
+      state.history.push(cloneTubes(state.tubes));
+
+      for (let k = 0; k < actualMove; k++) {
+        to.push(from.pop());
+      }
+
+      playTone(540, 0.08, 'triangle');
+      setStatus('');
+      return true;
+    }
+
+    function onTubeClick(idx) {
+      if (state.levelCompleted) return;
+
+      if (state.selectedTube === null) {
+        if (state.tubes[idx].length === 0) {
+          setStatus('هذا الأنبوب فارغ');
+          return;
+        }
+        state.selectedTube = idx;
+        playTone(420, 0.06, 'sine');
+        render();
+        return;
+      }
+
+      if (state.selectedTube === idx) {
+        state.selectedTube = null;
+        render();
+        return;
+      }
+
+      const moved = pourColor(state.selectedTube, idx);
+      state.selectedTube = null;
+
+      if (!moved) {
+        // إذا ضغط على أنبوب غير فارغ آخر، اجعله المحدد الجديد
+        if (state.tubes[idx].length > 0) {
+          state.selectedTube = idx;
+          playTone(420, 0.06, 'sine');
+        } else {
+          setStatus('لا يمكن سكب هذا اللون هنا');
+          playTone(220, 0.08, 'sawtooth');
+        }
+      }
+
+      render();
+
+      if (checkLevelCompleted()) {
+        handleLevelWin();
+      } else if (!hasAnyValidMove() && state.history.length > 0) {
+        setStatus('لا توجد حركات متاحة حالياً — جرّب تراجع أو إعادة أو أنبوب إضافي');
+      }
+    }
+
+    function handleLevelWin() {
+      state.levelCompleted = true;
+      state.stageReward = 40 + state.level * 10;
+      state.doubledThisStage = false;
+      addCoins(state.stageReward);
+      playTone(760, 0.16, 'triangle');
+
+      winDetailsEl.textContent = `أنهيت المرحلة ${state.level} وربحت +${state.stageReward} ليرة!`;
+      doubleRewardBtn.disabled = false;
+      doubleRewardBtn.textContent = `🎬 مضاعفة الليرات (+${state.stageReward} إضافية) بإعلان`;
+      winModal.classList.add('show');
+    }
+
+    function startLevel(levelNum) {
+      state.level = Math.max(1, levelNum);
+      state.tubes = generateLevel(state.level);
+      state.initialTubes = cloneTubes(state.tubes);
+      state.selectedTube = null;
+      state.history = [];
+      state.freeUndosLeft = 3;
+      state.extraTubeUsed = false;
+      state.levelCompleted = false;
+      winModal.classList.remove('show');
+      setStatus('');
+      saveProgress();
+      render();
+    }
+
+    function updateTopBar() {
+      levelBadgeEl.textContent = `المرحلة ${state.level}`;
+      coinsCountEl.textContent = String(state.coins);
+      soundBtn.textContent = state.soundOn ? '🔊' : '🔇';
+
+      undoBtn.disabled = state.history.length === 0 || state.levelCompleted;
+      undoHintEl.textContent = state.freeUndosLeft > 0 ? `مجاني (${state.freeUndosLeft})` : '25 🪙';
+
+      addTubeBtn.disabled = state.extraTubeUsed || state.levelCompleted;
+    }
+
+    function render() {
+      updateTopBar();
+      boardEl.innerHTML = '';
+
+      state.tubes.forEach((tube, idx) => {
+        const tubeEl = document.createElement('button');
+        tubeEl.type = 'button';
+        tubeEl.className = 'tube';
+        if (state.selectedTube === idx) tubeEl.classList.add('selected');
+        if (isTubeSolved(tube) && tube.length === CAPACITY) tubeEl.classList.add('completed');
+
+        tube.forEach((color) => {
+          const blockEl = document.createElement('div');
+          blockEl.className = 'block';
+          blockEl.style.backgroundColor = color;
+          tubeEl.appendChild(blockEl);
+        });
+
+        tubeEl.addEventListener('click', () => onTubeClick(idx));
+        boardEl.appendChild(tubeEl);
+      });
+    }
+
+    watchAdCoinsBtn.addEventListener('click', async () => {
+      const watched = await showRewardedAd('+50 ليرة');
+      if (watched) {
+        addCoins(50);
+        playTone(680, 0.14, 'triangle');
+        setStatus('مبروك! أُضيفت +50 ليرة إلى رصيدك');
+      }
+    });
+
+    doubleRewardBtn.addEventListener('click', async () => {
+      if (state.doubledThisStage) return;
+      const watched = await showRewardedAd(`+${state.stageReward} ليرة إضافية`);
+      if (watched) {
+        state.doubledThisStage = true;
+        addCoins(state.stageReward);
+        playTone(820, 0.16, 'triangle');
+        doubleRewardBtn.disabled = true;
+        doubleRewardBtn.textContent = '✅ تمت مضاعفة الليرات';
+        winDetailsEl.textContent = `تمت مضاعفة المكافأة! مجموع رصيدك الآن: ${state.coins} ليرة`;
+      }
+    });
+
+    nextLevelBtn.addEventListener('click', async () => {
+      winModal.classList.remove('show');
+      await maybeShowInterstitial();
+      startLevel(state.level + 1);
+    });
+
+    replayLevelBtn.addEventListener('click', () => {
+      startLevel(state.level);
+    });
+
+    restartBtn.addEventListener('click', () => {
+      state.tubes = cloneTubes(state.initialTubes);
+      state.selectedTube = null;
+      state.history = [];
+      state.levelCompleted = false;
+      setStatus('تمت إعادة المرحلة');
+      render();
+    });
+
+    undoBtn.addEventListener('click', () => {
+      if (state.history.length === 0 || state.levelCompleted) return;
+      if (state.freeUndosLeft > 0) {
+        state.freeUndosLeft--;
+      } else {
+        if (state.coins < 25) {
+          setStatus('تحتاج 25 ليرة للتراجع — شاهد إعلاناً لكسب الليرات');
+          return;
+        }
+        addCoins(-25);
+      }
+      state.tubes = state.history.pop();
+      state.selectedTube = null;
+      setStatus('تم التراجع عن آخر حركة');
+      render();
+    });
+
+    addTubeBtn.addEventListener('click', async () => {
+      if (state.extraTubeUsed || state.levelCompleted) return;
+      if (state.coins >= 100) {
+        addCoins(-100);
+        state.tubes.push([]);
+        state.extraTubeUsed = true;
+        setStatus('تمت إضافة أنبوب فارغ جديد');
+        render();
+        return;
+      }
+
+      const watched = await showRewardedAd('أنبوب فارغ إضافي');
+      if (watched) {
+        state.tubes.push([]);
+        state.extraTubeUsed = true;
+        setStatus('تمت إضافة أنبوب فارغ عبر الإعلان');
+        render();
+      }
+    });
+
+    soundBtn.addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      saveProgress();
+      updateTopBar();
+    });
+
+    initAdMob();
+    startLevel(state.level);
+  </script>
+</body>
+</html>
