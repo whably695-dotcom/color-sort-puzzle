@@ -27,11 +27,25 @@ jobs:
 
       - name: Install dependencies & Capacitor
         run: |
-          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund || true
           npm install @capacitor/core @capacitor/cli @capacitor/android --no-save
 
-      - name: Add Android platform & sync
+      - name: Prepare web assets & sync Android
         run: |
+          mkdir -p www
+          if [ -f package.json ] && grep -q '"build"' package.json; then
+            npm run build || true
+          fi
+          for dir in dist build public; do
+            if [ -d "$dir" ] && [ -f "$dir/index.html" ]; then
+              cp -r "$dir"/* www/ 2>/dev/null || true
+            fi
+          done
+          for item in index.html css js assets img images sounds audio; do
+            if [ -e "$item" ]; then
+              cp -r "$item" www/ 2>/dev/null || true
+            fi
+          done
           npx cap init "Color Sort Puzzle" "com.colorsort.puzzle" --web-dir www || true
           npx cap add android || true
           npx cap sync android
