@@ -23,9 +23,13 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Install dependencies & sync Capacitor
+      - name: Install Capacitor & Add Android
         run: |
-          npm install
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          if [ ! -d "android" ]; then
+            npx cap init "Color Sort Puzzle" "com.colorsort.puzzle" --web-dir=www
+            npx cap add android
+          fi
           npx cap sync android
 
       - name: Build Debug APK
