@@ -8,35 +8,52 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 17
+          distribution: 'temurin'
+          java-version: '17'
 
-      - name: Install Capacitor & Add Android
+      - name: Verify www directory
         run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          if [ ! -d "android" ]; then
-            npx cap init "Color Sort Puzzle" "com.colorsort.puzzle" --web-dir=www
-            npx cap add android
+          mkdir -p www
+          if [ ! -f www/index.html ]; then
+            echo "<h1>Color Sort Puzzle</h1>" > www/index.html
           fi
+
+      - name: Install Capacitor & Setup Android
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Color Sort Puzzle" "com.whably695.colorsortpuzzle" --web-dir=www
+          npx cap add android
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.whably695.colorsortpuzzle",
+            "appName": "Color Sort Puzzle",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
           npx cap sync android
 
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
