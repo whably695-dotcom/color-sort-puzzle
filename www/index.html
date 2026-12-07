@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Color Sort Puzzle</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 14px;
+    }
+    header {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 { margin: 0; font-size: 1.2rem; }
+    .badge {
+      background: #1e293b;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      border: 1px solid #334155;
+    }
+    .board {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      max-width: 440px;
+      margin: auto 0;
+    }
+    .tube {
+      width: 56px;
+      height: 176px;
+      border: 3px solid rgba(255, 255, 255, 0.35);
+      border-top: none;
+      border-radius: 0 0 26px 26px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
+    }
+    .tube.selected {
+      transform: translateY(-14px);
+      border-color: #38bdf8;
+    }
+    .layer {
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+    }
+    .controls {
+      display: flex;
+      gap: 12px;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #334155; }
+    #status { min-height: 24px; font-size: 0.95rem; color: #4ade80; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>فرز الألوان</h1>
+    <div class="badge">المرحلة <span id="levelNum">1</span></div>
+  </header>
+
+  <div id="status"></div>
+  <div class="board" id="board"></div>
+
+  <div class="controls">
+    <button class="secondary" onclick="resetLevel()">إعادة المرحلة</button>
+    <button onclick="nextLevel()">مرحلة جديدة</button>
+  </div>
+
+  <script>
+    const COLORS = ["#ef4444", "#22c55e", "#eab308", "#a855f7", "#ec4899"];
+    const CAPACITY = 4;
+    let level = 1;
+    let tubes = [];
+    let selected = null;
+
+    function createLevel(lvl) {
+      const numColors = Math.min(3 + Math.floor((lvl - 1) / 2), COLORS.length);
+      const pool = [];
+      for (let i = 0; i < numColors; i++) {
+        for (let c = 0; c < CAPACITY; c++) pool.push(COLORS[i]);
+      }
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      tubes = [];
+      for (let i = 0; i < numColors; i++) {
+        tubes.push(pool.slice(i * CAPACITY, (i + 1) * CAPACITY));
+      }
+      tubes.push([], []);
+      selected = null;
+      document.getElementById("levelNum").textContent = lvl;
+      document.getElementById("status").textContent = "";
+      render();
+    }
+
+    function canMove(fromIdx, toIdx) {
+      if (fromIdx === toIdx) return false;
+      const src = tubes[fromIdx];
+      const dst = tubes[toIdx];
+      if (!src.length || dst.length >= CAPACITY) return false;
+      if (!dst.length) return true;
+      return src[src.length - 1] === dst[dst.length - 1];
+    }
+
+    function moveColor(fromIdx, toIdx) {
+      if (!canMove(fromIdx, toIdx)) return false;
+      const src = tubes[fromIdx];
+      const dst = tubes[toIdx];
+      const color = src[src.length - 1];
+      while (src.length && src[src.length - 1] === color && dst.length < CAPACITY) {
+        dst.push(src.pop());
+      }
+      return true;
+    }
+
+    function checkWin() {
+      const won = tubes.every(t =>
+        t.length === 0 || (t.length === CAPACITY && t.every(c => c === t[0]))
+      );
+      if (won) {
+        document.getElementById("status").textContent = "أحسنت! اكتملت المرحلة";
+      }
+    }
+
+    function onTubeClick(idx) {
+      if (selected === null) {
+        if (tubes[idx].length > 0) {
+          selected = idx;
+          render();
+        }
+        return;
+      }
+      if (selected === idx) {
+        selected = null;
+        render();
+        return;
+      }
+      if (moveColor(selected, idx)) {
+        selected = null;
+        render();
+        checkWin();
+      } else {
+        selected = tubes[idx].length > 0 ? idx : null;
+        render();
+      }
+    }
+
+    function render() {
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+      tubes.forEach((tube, idx) => {
+        const el = document.createElement("div");
+        el.className = "tube" + (selected === idx ? " selected" : "");
+        el.onclick = () => onTubeClick(idx);
+        tube.forEach(color => {
+          const layer = document.createElement("div");
+          layer.className = "layer";
+          layer.style.backgroundColor = color;
+          el.appendChild(layer);
+        });
+        board.appendChild(el);
+      });
+    }
+
+    function resetLevel() { createLevel(level); }
+    function nextLevel() { level += 1; createLevel(level); }
+
+    createLevel(level);
+  </script>
+</body>
+</html>
