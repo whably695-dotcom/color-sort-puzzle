@@ -43,4 +43,36 @@ jobs:
             "appName": "Color Sort Puzzle",
             "webDir": "www",
             "server": {
-              "androidScheme":
+              "androidScheme": "http",
+              "cleartext": true
+            }
+          }
+          EOF
+          python3 - << 'EOF'
+          import os, glob
+
+          for main_java in glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True):
+              with open(main_java, "w", encoding="utf-8") as f:
+                  f.write("""package com.whably695.colorsortpuzzle;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          """)
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest_path):
+              with open(manifest_path, "r", encoding="utf-8") as f:
+                  xml = f.read()
+              if "android:usesCleartextTraffic" not in xml:
+                  xml = xml.replace(
+                      "<application",
+                      '<application android:usesCleartextTraffic="true" android:hardwareAccelerated="true"',
+                      1
+                  )
