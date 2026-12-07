@@ -41,10 +41,20 @@ jobs:
             "appName": "Color Sort Puzzle",
             "webDir": "www",
             "server": {
-              "androidScheme": "http"
+              "androidScheme": "http",
+              "cleartext": true
             }
           }
           EOF
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(p, "utf8");
+            if (!xml.includes("android:usesCleartextTraffic")) {
+              xml = xml.replace("<application", "<application android:usesCleartextTraffic=\"true\" android:hardwareAccelerated=\"true\"");
+            }
+            fs.writeFileSync(p, xml);
+          '
           npx cap sync android
 
       - name: Build Debug APK
@@ -58,3 +68,4 @@ jobs:
         with:
           name: color-sort-puzzle-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          
