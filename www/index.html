@@ -1,159 +1,27 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Color Sort Puzzle</title>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #121622;
-      color: #f4f6fb;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 18px 12px 24px;
-    }
-    header {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #1d2336;
-      padding: 12px 16px;
-      border-radius: 14px;
-    }
-    .level-badge { font-weight: 700; font-size: 16px; }
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      background: #2e3857;
-      color: #fff;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: #3b82f6; }
-    #board {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-wrap: wrap;
       justify-content: center;
-      gap: 18px 14px;
-      margin: 24px 0;
-    }
-    .tube {
-      width: 58px;
-      height: 196px;
-      border: 3px solid rgba(255, 255, 255, 0.35);
-      border-top: none;
-      border-radius: 0 0 26px 26px;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 8px 6px 6px;
-      display: flex;
-      flex-direction: column-reverse;
-      gap: 5px;
-      transition: transform 0.18s ease, border-color 0.18s ease;
-      cursor: pointer;
-    }
-    .tube.selected {
-      transform: translateY(-14px);
-      border-color: #facc15;
-      box-shadow: 0 8px 20px rgba(250, 204, 21, 0.25);
-    }
-    .layer {
-      width: 100%;
-      height: 38px;
-      border-radius: 10px;
-      transition: all 0.15s ease;
-    }
-    #status {
-      min-height: 28px;
-      font-size: 15px;
-      color: #cbd5e1;
+      align-items: center;
+      height: 100vh;
+      background: #121212;
+      color: #ffffff;
+      font-family: sans-serif;
       text-align: center;
-    }
-    .controls {
-      display: flex;
-      gap: 10px;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="level-badge">المرحلة: <span id="levelNum">1</span></div>
-    <button class="btn" id="restartBtn">إعادة المرحلة</button>
-  </header>
-
-  <div id="board"></div>
-  <div id="status">اختر أنبوباً ثم اختر الأنبوب المستهدف لنقل اللون العلوي</div>
-
-  <div class="controls">
-    <button class="btn btn-primary" id="nextBtn" style="display:none;">المرحلة التالية</button>
+  <div>
+    <h1>اللعبة تعمل بنجاح</h1>
+    <p>اختبار تشغيل الـ WebView</p>
   </div>
-
-  <script>
-    (function () {
-      const CAPACITY = 4;
-      const COLORS = {
-        red: '#ef4444',
-        blue: '#3b82f6',
-        green: '#22c55e',
-        yellow: '#eab308',
-        purple: '#a855f7',
-        orange: '#f97316'
-      };
-
-      const LEVELS = [
-        [
-          ['red', 'blue', 'red', 'blue'],
-          ['blue', 'red', 'blue', 'red'],
-          []
-        ],
-        [
-          ['red', 'green', 'blue', 'red'],
-          ['blue', 'red', 'green', 'green'],
-          ['green', 'blue', 'red', 'blue'],
-          [],
-          []
-        ],
-        [
-          ['yellow', 'purple', 'red', 'blue'],
-          ['blue', 'yellow', 'purple', 'red'],
-          ['red', 'blue', 'yellow', 'purple'],
-          ['purple', 'red', 'blue', 'yellow'],
-          [],
-          []
-        ]
-      ];
-
-      function safeGetLevel() {
-        try {
-          const val = parseInt(localStorage.getItem('csp_level') || '1', 10);
-          return Number.isFinite(val) && val >= 1 ? val : 1;
-        } catch (e) {
-          return 1;
-        }
-      }
-
-      function safeSaveLevel(lvl) {
-        try {
-          localStorage.setItem('csp_level', String(lvl));
-        } catch (e) {}
-      }
-
-      let currentLevel = safeGetLevel();
-      let tubes = [];
-      let selectedIndex = null;
-
-      const boardEl = document.getElementById('board');
-      const levelNumEl = document.getElementById('levelNum');
-      const statusEl = document.getElementBy
+</body>
+</html>
