@@ -46,39 +46,6 @@ jobs:
             }
           }
           EOF
-          python3 - << 'EOF'
-          import os
-
-          manifest_path = "android/app/src/main/AndroidManifest.xml"
-          if os.path.exists(manifest_path):
-              with open(manifest_path, "r", encoding="utf-8") as f:
-                  xml = f.read()
-              if "android:usesCleartextTraffic" not in xml:
-                  xml = xml.replace(
-                      "<application",
-                      '<application android:usesCleartextTraffic="true" android:hardwareAccelerated="true"',
-                      1
-                  )
-              with open(manifest_path, "w", encoding="utf-8") as f:
-                  f.write(xml)
-
-          styles_path = "android/app/src/main/res/values/styles.xml"
-          if os.path.exists(styles_path):
-              safe_styles = """<?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
-                  <item name="colorPrimary">@color/colorPrimary</item>
-                  <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-                  <item name="colorAccent">@color/colorAccent</item>
-              </style>
-              <style name="AppTheme.NoActionBarLaunch" parent="Theme.AppCompat.NoActionBar">
-                  <item name="android:windowBackground">@android:color/black</item>
-              </style>
-          </resources>
-          """
-              with open(styles_path, "w", encoding="utf-8") as f:
-                  f.write(safe_styles)
-          EOF
           npx cap sync android
 
       - name: Build Debug APK
