@@ -2,7 +2,8 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -16,20 +17,20 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: "temurin"
+          java-version: "17"
 
       - name: Verify www directory
         run: |
           ls -la www
           test -f www/index.html
 
-      - name: Install Capacitor & Setup Android
+      - name: Install Capacitor and Setup Android
         run: |
           rm -rf android capacitor.config.json package.json package-lock.json
           npm init -y
@@ -42,69 +43,4 @@ jobs:
             "appName": "Color Sort Puzzle",
             "webDir": "www",
             "server": {
-              "androidScheme": "http",
-              "cleartext": true
-            }
-          }
-          EOF
-          python3 - << 'EOF'
-          import os, glob
-
-          for main_java in glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True):
-              with open(main_java, "w", encoding="utf-8") as f:
-                  f.write("""package com.whably695.colorsortpuzzle;
-
-import android.os.Bundle;
-import com.getcapacitor.BridgeActivity;
-
-public class MainActivity extends BridgeActivity {
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-    }
-}
-""")
-
-          manifest_path = "android/app/src/main/AndroidManifest.xml"
-          if os.path.exists(manifest_path):
-              with open(manifest_path, "r", encoding="utf-8") as f:
-                  xml = f.read()
-              if "android:usesCleartextTraffic" not in xml:
-                  xml = xml.replace(
-                      "<application",
-                      '<application android:usesCleartextTraffic="true" android:hardwareAccelerated="true"',
-                      1
-                  )
-              with open(manifest_path, "w", encoding="utf-8") as f:
-                  f.write(xml)
-
-          styles_path = "android/app/src/main/res/values/styles.xml"
-          if os.path.exists(styles_path):
-              safe_styles = """<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
-    </style>
-    <style name="AppTheme.NoActionBarLaunch" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
-    </style>
-</resources>
-"""
-              with open(styles_path, "w", encoding="utf-8") as f:
-                  f.write(safe_styles)
-          EOF
-          npx cap sync android
-
-      - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: color-sort-puzzle-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+              "androidScheme":
