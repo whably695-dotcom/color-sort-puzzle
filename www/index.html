@@ -1,741 +1,159 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Color Sort Puzzle</title>
   <style>
-    :root {
-      --bg: #070d19;
-      --bg-top: #1e3a8a;
-      --card: #111827;
-      --border: rgba(148, 163, 184, 0.22);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --gold: #f59e0b;
-      --success: #22c55e;
-      --tube-w: 54px;
-      --tube-h: 176px;
-      --layer-h: 34px;
-      --layer-gap: 4px;
-    }
-
-    body[data-theme="emerald"] {
-      --bg: #061311;
-      --bg-top: #065f46;
-      --card: #0f241f;
-      --accent: #10b981;
-    }
-
-    body[data-theme="sunset"] {
-      --bg: #180914;
-      --bg-top: #9d174d;
-      --card: #271020;
-      --accent: #ec4899;
-    }
-
-    body[data-theme="royal"] {
-      --bg: #0d091c;
-      --bg-top: #5b21b6;
-      --card: #191230;
-      --accent: #8b5cf6;
-    }
-
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100dvh;
-      overflow-x: hidden;
-      background: radial-gradient(circle at 50% -10%, var(--bg-top), var(--bg) 65%);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      transition: background 0.3s ease;
-    }
-
-    .app {
-      min-height: 100dvh;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121622;
+      color: #f4f6fb;
       display: flex;
       flex-direction: column;
+      align-items: center;
       justify-content: space-between;
-      padding: max(12px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
-      max-width: 520px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 2;
+      padding: 18px 12px 24px;
     }
-
-    .topbar {
+    header {
+      width: 100%;
+      max-width: 440px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 14px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      background: #1d2336;
+      padding: 12px 16px;
+      border-radius: 14px;
     }
-
-    .badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 700;
-      font-size: 14px;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 6px 10px;
-      border-radius: 12px;
-    }
-
-    .coins {
-      color: var(--gold);
-    }
-
-    .actions-row {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
+    .level-badge { font-weight: 700; font-size: 16px; }
     .btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 13px;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
       font-weight: 600;
+      font-size: 14px;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.95);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: transparent;
+      background: #2e3857;
       color: #fff;
     }
-
-    .btn-gold {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      border-color: transparent;
-      color: #111827;
-      font-weight: 700;
-    }
-
-    .board {
-      flex: 1;
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: #3b82f6; }
+    #board {
+      width: 100%;
+      max-width: 440px;
       display: flex;
       flex-wrap: wrap;
-      align-content: center;
       justify-content: center;
-      gap: 22px 18px;
-      padding: 20px 6px;
+      gap: 18px 14px;
+      margin: 24px 0;
     }
-
     .tube {
-      width: var(--tube-w);
-      height: var(--tube-h);
-      border: 2px solid rgba(255, 255, 255, 0.28);
+      width: 58px;
+      height: 196px;
+      border: 3px solid rgba(255, 255, 255, 0.35);
       border-top: none;
-      border-radius: 0 0 24px 24px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.12));
+      border-radius: 0 0 26px 26px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 8px 6px 6px;
       display: flex;
       flex-direction: column-reverse;
-      align-items: center;
-      padding: 6px 5px 8px;
-      gap: var(--layer-gap);
+      gap: 5px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
       cursor: pointer;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-      position: relative;
     }
-
     .tube.selected {
       transform: translateY(-14px);
-      border-color: var(--gold);
-      box-shadow: 0 12px 24px rgba(245, 158, 11, 0.25);
+      border-color: #facc15;
+      box-shadow: 0 8px 20px rgba(250, 204, 21, 0.25);
     }
-
     .layer {
       width: 100%;
-      height: var(--layer-h);
+      height: 38px;
       border-radius: 10px;
-      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.35);
-      transition: transform 0.2s ease, opacity 0.2s ease;
-      animation: popIn 0.22s ease;
+      transition: all 0.15s ease;
     }
-
-    @keyframes popIn {
-      from {
-        transform: scale(0.84);
-        opacity: 0.4;
-      }
-      to {
-        transform: scale(1);
-        opacity: 1;
-      }
-    }
-
-    .status-msg {
+    #status {
+      min-height: 28px;
+      font-size: 15px;
+      color: #cbd5e1;
       text-align: center;
-      min-height: 24px;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
     }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 20;
-    }
-
-    .modal-backdrop.open {
+    .controls {
       display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 380px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-    }
-
-    .modal h3 {
-      margin: 0 0 8px;
-      font-size: 18px;
-    }
-
-    .modal p {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .theme-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 10px;
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .confetti-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 30;
-    }
-
-    .confetti-piece {
-      position: absolute;
-      top: -12px;
-      width: 10px;
-      height: 14px;
-      border-radius: 2px;
-      animation: fall 1.8s linear forwards;
-    }
-
-    @keyframes fall {
-      to {
-        transform: translateY(105vh) rotate(540deg);
-        opacity: 0;
-      }
+      gap: 10px;
     }
   </style>
 </head>
-<body data-theme="default">
-  <div class="confetti-layer" id="confettiLayer"></div>
+<body>
+  <header>
+    <div class="level-badge">المرحلة: <span id="levelNum">1</span></div>
+    <button class="btn" id="restartBtn">إعادة المرحلة</button>
+  </header>
 
-  <div class="app">
-    <div>
-      <div class="topbar">
-        <div class="badge" id="levelBadge">المرحلة 1</div>
-        <div class="badge coins" id="coinsBadge">🪙 50</div>
-      </div>
+  <div id="board"></div>
+  <div id="status">اختر أنبوباً ثم اختر الأنبوب المستهدف لنقل اللون العلوي</div>
 
-      <div class="actions-row">
-        <button class="btn btn-gold" id="dailyBtn" type="button">🎁 مكافأة يومية</button>
-        <button class="btn" id="shopBtn" type="button">🎨 الثيمات</button>
-        <button class="btn" id="undoBtn" type="button">↩️ تراجع</button>
-        <button class="btn" id="restartBtn" type="button">🔄 إعادة</button>
-      </div>
-    </div>
-
-    <div class="board" id="board"></div>
-
-    <div class="status-msg" id="statusMsg">اختر أنبوباً لصب اللون منه</div>
-  </div>
-
-  <div class="modal-backdrop" id="shopModal">
-    <div class="modal">
-      <h3>متجر الثيمات</h3>
-      <p>اختر مظهراً يناسب ذوقك واحفظه تلقائياً.</p>
-      <div id="themesList"></div>
-      <button class="btn btn-primary" style="width: 100%; margin-top: 6px;" id="closeShopBtn" type="button">إغلاق</button>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="winModal">
-    <div class="modal" style="text-align: center;">
-      <h3>🎉 أحسنت! تم إكمال المرحلة</h3>
-      <p id="winRewardText">ربحت +20 عملة ذهبية.</p>
-      <button class="btn btn-primary" style="width: 100%;" id="nextLevelBtn" type="button">المرحلة التالية</button>
-    </div>
+  <div class="controls">
+    <button class="btn btn-primary" id="nextBtn" style="display:none;">المرحلة التالية</button>
   </div>
 
   <script>
     (function () {
-      const PALETTE = [
-        "#ef4444",
-        "#3b82f6",
-        "#22c55e",
-        "#eab308",
-        "#a855f7",
-        "#06b6d4",
-        "#f97316",
-        "#ec4899"
-      ];
-
-      const THEMES = [
-        { id: "default", name: "ليلي كلاسيكي", price: 0 },
-        { id: "emerald", name: "زمردي هادئ", price: 60 },
-        { id: "sunset", name: "غروب وردي", price: 90 },
-        { id: "royal", name: "بنفسجي ملكي", price: 120 }
-      ];
-
-      const DEFAULT_STATE = {
-        level: 1,
-        coins: 50,
-        theme: "default",
-        unlockedThemes: ["default"],
-        lastDailyClaim: ""
+      const CAPACITY = 4;
+      const COLORS = {
+        red: '#ef4444',
+        blue: '#3b82f6',
+        green: '#22c55e',
+        yellow: '#eab308',
+        purple: '#a855f7',
+        orange: '#f97316'
       };
 
-      const CAPACITY = 4;
-      let state = Object.assign({}, DEFAULT_STATE);
+      const LEVELS = [
+        [
+          ['red', 'blue', 'red', 'blue'],
+          ['blue', 'red', 'blue', 'red'],
+          []
+        ],
+        [
+          ['red', 'green', 'blue', 'red'],
+          ['blue', 'red', 'green', 'green'],
+          ['green', 'blue', 'red', 'blue'],
+          [],
+          []
+        ],
+        [
+          ['yellow', 'purple', 'red', 'blue'],
+          ['blue', 'yellow', 'purple', 'red'],
+          ['red', 'blue', 'yellow', 'purple'],
+          ['purple', 'red', 'blue', 'yellow'],
+          [],
+          []
+        ]
+      ];
+
+      function safeGetLevel() {
+        try {
+          const val = parseInt(localStorage.getItem('csp_level') || '1', 10);
+          return Number.isFinite(val) && val >= 1 ? val : 1;
+        } catch (e) {
+          return 1;
+        }
+      }
+
+      function safeSaveLevel(lvl) {
+        try {
+          localStorage.setItem('csp_level', String(lvl));
+        } catch (e) {}
+      }
+
+      let currentLevel = safeGetLevel();
       let tubes = [];
-      let history = [];
-      let selectedTubeIndex = null;
-      let levelCleared = false;
+      let selectedIndex = null;
 
-      function safeGetStorage(key) {
-        try {
-          if (typeof window === "undefined" || !window.localStorage) return null;
-          return window.localStorage.getItem(key);
-        } catch (_) {
-          return null;
-        }
-      }
-
-      function safeSetStorage(key, value) {
-        try {
-          if (typeof window === "undefined" || !window.localStorage) return;
-          window.localStorage.setItem(key, value);
-        } catch (_) {
-          // تجاهل أخطاء التخزين بأمان
-        }
-      }
-
-      function loadState() {
-        try {
-          const raw = safeGetStorage("color_sort_puzzle_state_v1");
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== "object") return;
-
-          state.level = Number.isFinite(parsed.level) && parsed.level >= 1 ? Math.floor(parsed.level) : 1;
-          state.coins = Number.isFinite(parsed.coins) && parsed.coins >= 0 ? Math.floor(parsed.coins) : 50;
-          state.theme = typeof parsed.theme === "string" ? parsed.theme : "default";
-          state.unlockedThemes = Array.isArray(parsed.unlockedThemes) && parsed.unlockedThemes.length
-            ? Array.from(new Set(parsed.unlockedThemes.filter((t) => typeof t === "string").concat("default")))
-            : ["default"];
-          state.lastDailyClaim = typeof parsed.lastDailyClaim === "string" ? parsed.lastDailyClaim : "";
-        } catch (_) {
-          state = Object.assign({}, DEFAULT_STATE);
-        }
-      }
-
-      function saveState() {
-        try {
-          safeSetStorage("color_sort_puzzle_state_v1", JSON.stringify(state));
-        } catch (_) {}
-      }
-
-      function getTodayKey() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const d = String(now.getDate()).padStart(2, "0");
-        return `${y}-${m}-${d}`;
-      }
-
-      function applyTheme() {
-        try {
-          const valid = THEMES.some((t) => t.id === state.theme);
-          const activeTheme = valid ? state.theme : "default";
-          state.theme = activeTheme;
-          document.body.setAttribute("data-theme", activeTheme);
-        } catch (_) {}
-      }
-
-      function updateHud() {
-        try {
-          const levelEl = document.getElementById("levelBadge");
-          const coinsEl = document.getElementById("coinsBadge");
-          const undoEl = document.getElementById("undoBtn");
-          const dailyEl = document.getElementById("dailyBtn");
-
-          if (levelEl) levelEl.textContent = `المرحلة ${state.level}`;
-          if (coinsEl) coinsEl.textContent = `🪙 ${state.coins}`;
-          if (undoEl) undoEl.disabled = history.length === 0 || levelCleared;
-          if (dailyEl) {
-            const claimedToday = state.lastDailyClaim === getTodayKey();
-            dailyEl.textContent = claimedToday ? "✅ تم الاستلام" : "🎁 مكافأة يومية";
-            dailyEl.disabled = claimedToday;
-          }
-        } catch (_) {}
-      }
-
-      function setStatus(msg) {
-        try {
-          const el = document.getElementById("statusMsg");
-          if (el) el.textContent = msg;
-        } catch (_) {}
-      }
-
-      function buildLevel(levelNum) {
-        const colorCount = Math.min(3 + Math.floor((levelNum - 1) / 2), PALETTE.length);
-        const emptyTubesCount = 2;
-        const pool = [];
-
-        for (let i = 0; i < colorCount; i++) {
-          for (let c = 0; c < CAPACITY; c++) {
-            pool.push(PALETTE[i]);
-          }
-        }
-
-        // خلط متوازن وبسيط
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const temp = pool[i];
-          pool[i] = pool[j];
-          pool[j] = temp;
-        }
-
-        const nextTubes = [];
-        for (let i = 0; i < colorCount; i++) {
-          nextTubes.push(pool.slice(i * CAPACITY, (i + 1) * CAPACITY));
-        }
-        for (let e = 0; e < emptyTubesCount; e++) {
-          nextTubes.push([]);
-        }
-
-        tubes = nextTubes;
-        history = [];
-        selectedTubeIndex = null;
-        levelCleared = false;
-        setStatus("اختر أنبوباً لصب اللون منه");
-        renderBoard();
-        updateHud();
-      }
-
-      function renderBoard() {
-        try {
-          const board = document.getElementById("board");
-          if (!board) return;
-          board.innerHTML = "";
-
-          tubes.forEach((tube, idx) => {
-            const tubeEl = document.createElement("div");
-            tubeEl.className = "tube" + (selectedTubeIndex === idx ? " selected" : "");
-            tubeEl.addEventListener("click", () => handleTubeClick(idx));
-
-            tube.forEach((color) => {
-              const layerEl = document.createElement("div");
-              layerEl.className = "layer";
-              layerEl.style.backgroundColor = color;
-              tubeEl.appendChild(layerEl);
-            });
-
-            board.appendChild(tubeEl);
-          });
-        } catch (_) {}
-      }
-
-      function canMove(fromTube, toTube) {
-        if (!fromTube.length || toTube.length >= CAPACITY) return false;
-        const movingColor = fromTube[fromTube.length - 1];
-        if (!toTube.length) return true;
-        const targetColor = toTube[toTube.length - 1];
-        return movingColor === targetColor;
-      }
-
-      function handleTubeClick(idx) {
-        if (levelCleared || idx < 0 || idx >= tubes.length) return;
-
-        if (selectedTubeIndex === null) {
-          if (!tubes[idx].length) {
-            setStatus("هذا الأنبوب فارغ، اختر أنبوباً يحتوي على لون");
-            return;
-          }
-          selectedTubeIndex = idx;
-          renderBoard();
-          setStatus("اختر الأنبوب المستهدف للصب");
-          return;
-        }
-
-        if (selectedTubeIndex === idx) {
-          selectedTubeIndex = null;
-          renderBoard();
-          setStatus("تم إلغاء التحديد");
-          return;
-        }
-
-        const fromTube = tubes[selectedTubeIndex];
-        const toTube = tubes[idx];
-
-        if (!canMove(fromTube, toTube)) {
-          selectedTubeIndex = tubes[idx].length ? idx : null;
-          renderBoard();
-          setStatus("لا يمكن الصب هنا، جرّب أنبوباً آخر");
-          return;
-        }
-
-        history.push(tubes.map((t) => t.slice()));
-
-        const movingColor = fromTube[fromTube.length - 1];
-        while (
-          fromTube.length > 0 &&
-          fromTube[fromTube.length - 1] === movingColor &&
-          toTube.length < CAPACITY
-        ) {
-          toTube.push(fromTube.pop());
-        }
-
-        selectedTubeIndex = null;
-        renderBoard();
-        updateHud();
-
-        if (checkWin()) {
-          onLevelWin();
-        } else {
-          setStatus("حركة موفقة، أكمل فرز الألوان");
-        }
-      }
-
-      function checkWin() {
-        return tubes.every((tube) => {
-          if (tube.length === 0) return true;
-          if (tube.length !== CAPACITY) return false;
-          const first = tube[0];
-          return tube.every((c) => c === first);
-        });
-      }
-
-      function triggerConfetti() {
-        try {
-          const layer = document.getElementById("confettiLayer");
-          if (!layer) return;
-          layer.innerHTML = "";
-
-          for (let i = 0; i < 28; i++) {
-            const piece = document.createElement("div");
-            piece.className = "confetti-piece";
-            piece.style.left = Math.random() * 100 + "%";
-            piece.style.backgroundColor = PALETTE[i % PALETTE.length];
-            piece.style.animationDelay = (Math.random() * 0.35).toFixed(2) + "s";
-            layer.appendChild(piece);
-          }
-
-          setTimeout(() => {
-            layer.innerHTML = "";
-          }, 2300);
-        } catch (_) {}
-      }
-
-      function onLevelWin() {
-        levelCleared = true;
-        const reward = 20;
-        state.coins += reward;
-        saveState();
-        updateHud();
-        triggerConfetti();
-
-        const winText = document.getElementById("winRewardText");
-        if (winText) winText.textContent = `ربحت +${reward} عملة ذهبية.`;
-        const winModal = document.getElementById("winModal");
-        if (winModal) winModal.classList.add("open");
-      }
-
-      function claimDailyReward() {
-        const today = getTodayKey();
-        if (state.lastDailyClaim === today) return;
-        const bonus = 35;
-        state.coins += bonus;
-        state.lastDailyClaim = today;
-        saveState();
-        updateHud();
-        triggerConfetti();
-        setStatus(`تم استلام المكافأة اليومية (+${bonus} عملة)`);
-      }
-
-      function renderThemesShop() {
-        try {
-          const container = document.getElementById("themesList");
-          if (!container) return;
-          container.innerHTML = "";
-
-          THEMES.forEach((theme) => {
-            const unlocked = state.unlockedThemes.includes(theme.id);
-            const active = state.theme === theme.id;
-
-            const row = document.createElement("div");
-            row.className = "theme-item";
-
-            const title = document.createElement("span");
-            title.textContent = theme.name;
-            title.style.fontWeight = "600";
-
-            const actionBtn = document.createElement("button");
-            actionBtn.type = "button";
-            actionBtn.className = "btn " + (active ? "btn-primary" : "");
-
-            if (active) {
-              actionBtn.textContent = "مفعّل";
-              actionBtn.disabled = true;
-            } else if (unlocked) {
-              actionBtn.textContent = "تفعيل";
-              actionBtn.addEventListener("click", () => {
-                state.theme = theme.id;
-                saveState();
-                applyTheme();
-                renderThemesShop();
-              });
-            } else {
-              actionBtn.textContent = `شراء (${theme.price} 🪙)`;
-              actionBtn.disabled = state.coins < theme.price;
-              actionBtn.addEventListener("click", () => {
-                if (state.coins < theme.price) return;
-                state.coins -= theme.price;
-                state.unlockedThemes.push(theme.id);
-                state.theme = theme.id;
-                saveState();
-                applyTheme();
-                updateHud();
-                renderThemesShop();
-              });
-            }
-
-            row.appendChild(title);
-            row.appendChild(actionBtn);
-            container.appendChild(row);
-          });
-        } catch (_) {}
-      }
-
-      function bindEvents() {
-        const dailyBtn = document.getElementById("dailyBtn");
-        const shopBtn = document.getElementById("shopBtn");
-        const closeShopBtn = document.getElementById("closeShopBtn");
-        const undoBtn = document.getElementById("undoBtn");
-        const restartBtn = document.getElementById("restartBtn");
-        const nextLevelBtn = document.getElementById("nextLevelBtn");
-
-        if (dailyBtn) dailyBtn.addEventListener("click", claimDailyReward);
-
-        if (shopBtn) {
-          shopBtn.addEventListener("click", () => {
-            renderThemesShop();
-            const shopModal = document.getElementById("shopModal");
-            if (shopModal) shopModal.classList.add("open");
-          });
-        }
-
-        if (closeShopBtn) {
-          closeShopBtn.addEventListener("click", () => {
-            const shopModal = document.getElementById("shopModal");
-            if (shopModal) shopModal.classList.remove("open");
-          });
-        }
-
-        if (undoBtn) {
-          undoBtn.addEventListener("click", () => {
-            if (!history.length || levelCleared) return;
-            tubes = history.pop();
-            selectedTubeIndex = null;
-            renderBoard();
-            updateHud();
-            setStatus("تم التراجع عن آخر خطوة");
-          });
-        }
-
-        if (restartBtn) {
-          restartBtn.addEventListener("click", () => {
-            buildLevel(state.level);
-          });
-        }
-
-        if (nextLevelBtn) {
-          nextLevelBtn.addEventListener("click", () => {
-            const winModal = document.getElementById("winModal");
-            if (winModal) winModal.classList.remove("open");
-            state.level += 1;
-            saveState();
-            buildLevel(state.level);
-          });
-        }
-      }
-
-      function init() {
-        try {
-          loadState();
-          applyTheme();
-          bindEvents();
-          buildLevel(state.level);
-        } catch (err) {
-          console.error("Init error:", err);
-          setStatus("حدث خطأ بسيط أثناء التحميل، تم إعادة الضبط");
-        }
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", init);
-      } else {
-        init();
-      }
-    })();
-  </script>
-</body>
-</html>
+      const boardEl = document.getElementById('board');
+      const levelNumEl = document.getElementById('levelNum');
+      const statusEl = document.getElementBy
