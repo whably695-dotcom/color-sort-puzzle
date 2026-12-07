@@ -1,8 +1,60 @@
-{
-  "appId": "com.whably695.colorsortpuzzle",
-  "appName": "Color Sort Puzzle",
-  "webDir": "www",
-  "server": {
-    "androidScheme": "http"
-  }
-}
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Verify www directory
+        run: |
+          ls -la www
+          test -f www/index.html
+
+      - name: Install Capacitor & Setup Android
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Color Sort Puzzle" "com.whably695.colorsortpuzzle" --web-dir=www
+          npx cap add android
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.whably695.colorsortpuzzle",
+            "appName": "Color Sort Puzzle",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "http"
+            }
+          }
+          EOF
+          npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: color-sort-puzzle-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
