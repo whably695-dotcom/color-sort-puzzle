@@ -18,26 +18,36 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: "npm"
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "21"
+          java-version: "17"
 
       - name: Verify www directory
         run: |
           ls -la www
           test -f www/index.html
 
-      - name: Install Capacitor and Setup Android
+      - name: Setup Capacitor and Android
         run: |
           rm -rf android capacitor.config.json package.json package-lock.json
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6.2.0 @capacitor/cli@6.2.0 @capacitor/android@6.2.0
           npx cap init "Color Sort Puzzle" "com.whably695.colorsortpuzzle" --web-dir=www
           npx cap add android
-          printf '%s\n' '{ "appId": "com.whably695.colorsortpuzzle", "appName": "Color Sort Puzzle", "webDir": "www", "server": { "androidScheme": "http", "cleartext": true } }' > capacitor.config.json
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.whably695.colorsortpuzzle",
+            "appName": "Color Sort Puzzle",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
           npx cap sync android
 
       - name: Build Debug APK
