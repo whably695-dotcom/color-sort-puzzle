@@ -37,42 +37,17 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Color Sort Puzzle" "com.whably695.colorsortpuzzle" --web-dir=www
           npx cap add android
-          cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "com.whably695.colorsortpuzzle",
-            "appName": "Color Sort Puzzle",
-            "webDir": "www",
-            "server": {
-              "androidScheme": "http",
-              "cleartext": true
-            }
-          }
-          EOF
-          python3 - << 'EOF'
-          import os, glob
+          printf '%s\n' '{ "appId": "com.whably695.colorsortpuzzle", "appName": "Color Sort Puzzle", "webDir": "www", "server": { "androidScheme": "http", "cleartext": true } }' > capacitor.config.json
+          npx cap sync android
 
-          for main_java in glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True):
-              with open(main_java, "w", encoding="utf-8") as f:
-                  f.write("""package com.whably695.colorsortpuzzle;
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-          import android.os.Bundle;
-          import com.getcapacitor.BridgeActivity;
-
-          public class MainActivity extends BridgeActivity {
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-              }
-          }
-          """)
-
-          manifest_path = "android/app/src/main/AndroidManifest.xml"
-          if os.path.exists(manifest_path):
-              with open(manifest_path, "r", encoding="utf-8") as f:
-                  xml = f.read()
-              if "android:usesCleartextTraffic" not in xml:
-                  xml = xml.replace(
-                      "<application",
-                      '<application android:usesCleartextTraffic="true" android:hardwareAccelerated="true"',
-                      1
-                  )
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: color-sort-puzzle-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
