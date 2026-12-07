@@ -1,8 +1,0 @@
-{
-  "appId": "com.colorsort.puzzle",
-  "appName": "فرز الألوان",
-  "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  }
-}
